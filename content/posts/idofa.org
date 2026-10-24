@@ -1,0 +1,36 @@
+#+title: Idofa, CFG and EBNF
+#+author: Colm Rafferty
+#+date: 2026-10-24
+#+draft: false
+
+Hello! This is just a short blog on [[https://en.wikipedia.org/wiki/Iḍāfah][the Idofa rule]] in Arabic, and its relation to [[https://en.wikipedia.org/wiki/Context-free_grammar][Context free grammars]]!
+* Idofa
+The idofa rule is essentially the main way to show possessiveness and "inheritance" in Arabic. For example: Kitab Al-ustedhi, meaning a book of the teacher. Kitab means "book", Al means "the", and Ostethe means "teacher" or "sir". Translated directly, it is "book the teacher". The way I like to look at this, is that the book is possessed by the teacher, and it is a form of showing inheritance/propagation of features or ownership in this case between two items. In the same way, you can express "the door of the house" through Idofa, where the house is the "owner" or parent of the door. This rule comes with some assumptions: The second or later word must be genetive case, and the first word cannot contain a definite article, in that it cannot be prefixed with "Al". Also, the definiteness of a Idofa statement comes from whether the last noun is definite. This begs the question: Is there a way to encapsulate this simple grammar rule in a Context Free Grammar(CFG) production?
+* CFG production
+The answer, as with most things in Arabic, is yes! Using [[https://en.wikipedia.org/wiki/Extended_Backus–Naur_form][EBNF]], we can express this rule(albeit abbrieviated), where I prefer right recursion for expansion:
+#+begin_src ebnf
+idofa = construct_noun, genitive_phrase ;
+genetive_phrase = definite_genetive
+                | indefinite_genetive
+                | genetive_construct, genetive_phrase ;
+
+definite_genetive = "Al-", noun, "i" ;
+indefinite_genetive = noun, "in" ;
+
+construct_noun = noun, ("u" | "i" | "a") ;
+genetive_construct = noun, "i" ;
+#+end_src
+
+Here, noun could just be the entire collection of non-terminal indefinite nouns, like "kitab" | "bab" | "bayt", etc...
+Now of course I am not spelling out the proper suffixes of casing for Arabic, but as you can see, such a simple grammar structure, because of different "features" that each word has, requires many auxillary grammar nodes, that if you could imagine, could be simplified if we could define a grammar structure that encapsulates feature-rich words, so that we don't need sing_def_gen_masc_noun for more complex productions?
+That does exist!
+* Feature Grammars
+I think the explaination of feature grammars is best suited through example:
+If you can imagine, each noun_phrase could have some state associated with each noun. It may contain for example gender, or in our case, case(pun intended) and definitiveness. Now instead of representing idofa the noun phrase as just a standalone structure, you can associate case and definitiveness(don't forget state as well) into one feature structure for noun-phrase! An example Idofa feature structure would look crudely like this:
+IDOFA [
+    CASE = gen,
+    DEF = def,
+    STATE = construct,
+]
+Now instead of a simple production rule without constrains: S -> NP VP, a simple noun-phrase verb-phrase sentence. This does not take into account plurality and other things, but we can incorperate those constraints into a new production rule: S -> NP[PLUR = n] VP[PLUR = n]!
+Taking that into idofa, we can condense the previous CFG production with many intermediate productions into one simple production: IDOFA[DEF = d] -> N[STATE = construct] NP[CASE = gen, DEF = d]! Best of all, this(I believe) encapsulates all of the intricacies and recursion from the CFG production!(Of course, I believe that all feature grammar productions can always be decomposed into CFG productions, but it still looks so neat!) Now that is cool if I do say so!
