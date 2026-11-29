@@ -1,0 +1,7 @@
+#+title: Scratchpad
+#+author: Colm Rafferty
+#+date: 2026-11-28
+#+draft: false
+
+Hi, this is scratchpad, which is practically a scratchpad for my mind! Do credit me for any ideas taken:
+1. Use latent space appended to end/beginning of each prompt and make it mutable through some kind of tool call or diffusion, just as a more efficient way of CoT and more native way of logical deduction. I understand the difficulty on RL, but I trust the value models! Also combine that with initial draft output being autoregressive and diffusion to get better, just as we do.
